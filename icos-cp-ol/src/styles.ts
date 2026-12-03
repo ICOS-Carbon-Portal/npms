@@ -6,13 +6,16 @@ import { Color } from "ol/color";
 import { ColorLike } from "ol/colorlike";
 import RegularShape from "ol/style/RegularShape";
 
-export const cirlcePointStyle = (fillColor: Color | ColorLike, strokeColor: Color | ColorLike, radius: number, strokeWidth: number) => new Style({
+export const circlePointStyle = (fillColor: Color | ColorLike, strokeColor: Color | ColorLike, radius: number, strokeWidth: number) => new Style({
 	image: new Circle({
 		radius,
 		fill: new Fill({ color: fillColor }),
 		stroke: new Stroke({ color: strokeColor, width: strokeWidth })
 	})
 });
+
+/** @deprecated Use circlePointStyle */
+export const cirlcePointStyle = circlePointStyle;
 
 export const trianglePointStyle = (fillColor: Color | ColorLike, strokeColor: Color | ColorLike, radius: number, strokeWidth: number) => new Style({
 	image: new RegularShape({
@@ -52,10 +55,10 @@ export const countryBorderStyle = [
 		})
 	})
 ];
-export const oceanStyle = cirlcePointStyle(oceanColor, 'black', 4, 1);
-export const ecoStyle = cirlcePointStyle(ecoColor, 'black', 4, 1);
-export const atmoStyle = cirlcePointStyle(atmoColor, 'black', 4, 1);
-export const ecoAtmoStyle = cirlcePointStyle(ecoAtmoColor, 'black', 4, 1);
+export const oceanStyle = circlePointStyle(oceanColor, 'black', 4, 1);
+export const ecoStyle = circlePointStyle(ecoColor, 'black', 4, 1);
+export const atmoStyle = circlePointStyle(atmoColor, 'black', 4, 1);
+export const ecoAtmoStyle = circlePointStyle(ecoAtmoColor, 'black', 4, 1);
 
 export const lnStyle = new Style({
 	stroke: new Stroke({
