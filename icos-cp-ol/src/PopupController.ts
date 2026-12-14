@@ -88,8 +88,9 @@ export default class PopupController {
 	}
 
 	rerender() {
-		if (!this.isShown)
+		if (!this.isShown) {
 			return;
+		}
 
 		const currentFeatures = this.findCurrentFeatures(this.shownFeatures.map(shown => this.getFeatureKey(shown.feature)));
 
@@ -101,6 +102,11 @@ export default class PopupController {
 		this.clearHighlight();
 		this.highlight(currentFeatures);
 		this.popup.setContent(this.renderContent(currentFeatures));
+
+		const geometry = currentFeatures[0].getGeometry();
+		if (geometry instanceof Point) {
+			this.popupOverlay.setPosition(geometry.getCoordinates());
+		}
 	}
 
 	readonly hide = () => {
@@ -121,8 +127,9 @@ export default class PopupController {
 	}
 
 	private readonly handlePointerMove = (event: MapBrowserEvent<UIEvent>) => {
-		if (!this.isEnabled || event.dragging)
+		if (!this.isEnabled || event.dragging) {
 			return;
+		}
 
 		const target = event.originalEvent.target;
 
@@ -145,29 +152,33 @@ export default class PopupController {
 			: features;
 		this.setPointerCursor(hoverableFeatures.length > 0 || this.hasCursorOnlyFeatureAt(event.pixel));
 
-		if (isTowardsPopup)
+		if (isTowardsPopup) {
 			this.cancelScheduledHide();
-		else if (features.length > 0)
+		} else if (features.length > 0) {
 			this.show(features, event.coordinate);
-		else
+		} else {
 			this.scheduleHide();
+		}
 	};
 
 	private readonly handleSingleClick = (event: MapBrowserEvent<UIEvent>) => {
-		if (!this.isEnabled || !this.isOnMapSurface(event.originalEvent.target))
+		if (!this.isEnabled || !this.isOnMapSurface(event.originalEvent.target)) {
 			return;
+		}
 
 		const features = this.getPopupFeaturesAt(event.pixel);
 
-		if (features.length > 0)
+		if (features.length > 0) {
 			this.show(features, event.coordinate);
-		else
+		} else {
 			this.hide();
+		}
 	};
 
 	private readonly handleViewportMouseLeave = () => {
-		if (!this.isEnabled)
+		if (!this.isEnabled) {
 			return;
+		}
 
 		this.setPointerCursor(false);
 		this.scheduleHide();
@@ -177,20 +188,23 @@ export default class PopupController {
 		const target = event.target;
 		const isInsideMap = target instanceof Node && this.map.getViewport().contains(target);
 
-		if (this.isShown && !isInsideMap)
+		if (this.isShown && !isInsideMap) {
 			this.hide();
+		}
 	};
 
 	private readonly handleKeyDown = (event: KeyboardEvent) => {
-		if (this.isShown && event.key === 'Escape')
+		if (this.isShown && event.key === 'Escape') {
 			this.hide();
+		}
 	};
 
 	private show(features: Feature[], fallbackPosition: Coordinate) {
 		this.cancelScheduledHide();
 
-		if (this.isShowing(features))
+		if (this.isShowing(features)) {
 			return;
+		}
 
 		this.hide();
 		this.highlight(features);
@@ -217,33 +231,37 @@ export default class PopupController {
 
 		for (const layer of this.map.getAllLayers()) {
 			const source = layer.getSource();
-			if (!layer.getVisible() || !this.popupLayerFilter(layer) || !(source instanceof VectorSource))
+			if (!layer.getVisible() || !this.popupLayerFilter(layer) || !(source instanceof VectorSource)) {
 				continue;
+			}
 
 			for (const feature of source.getFeatures()) {
 				const key = this.getFeatureKey(feature);
-				if (!featuresByKey.has(key))
+				if (!featuresByKey.has(key)) {
 					featuresByKey.set(key, feature);
+				}
 			}
 		}
 
 		const currentFeatures: Feature[] = [];
 		for (const key of keys) {
 			const feature = featuresByKey.get(key);
-			if (feature !== undefined)
+			if (feature !== undefined) {
 				currentFeatures.push(feature);
+			}
 		}
 		return currentFeatures;
 	}
 
 	private isShowing(features: Feature[]): boolean {
 		return features.length === this.shownFeatures.length
-			&& features.every((feature, idx) => feature === this.shownFeatures[idx].feature);
+			&& features.every(feature => this.shownFeatures.some(shown => shown.feature === feature));
 	}
 
 	private scheduleHide() {
-		if (!this.isShown || this.hideTimeoutId !== undefined)
+		if (!this.isShown || this.hideTimeoutId !== undefined) {
 			return;
+		}
 
 		this.hideTimeoutId = setTimeout(this.hide, this.hideDelayMs);
 	}
@@ -257,8 +275,9 @@ export default class PopupController {
 	// so other features in that gap must not take over the popup
 	private isBetweenPopupAndAnchor(pixel: Pixel): boolean {
 		const anchorPosition = this.popupOverlay.getPosition();
-		if (anchorPosition === undefined)
+		if (anchorPosition === undefined) {
 			return false;
+		}
 
 		const [anchorX, anchorY] = this.map.getPixelFromCoordinate(anchorPosition);
 		const viewportRect = this.map.getViewport().getBoundingClientRect();
@@ -292,8 +311,9 @@ export default class PopupController {
 		this.map.forEachFeatureAtPixel(
 			pixel,
 			feature => {
-				if (feature instanceof Feature)
+				if (feature instanceof Feature && !features.includes(feature)) {
 					features.push(feature);
+				}
 			},
 			{ layerFilter: this.popupLayerFilter, hitTolerance: this.hitTolerance }
 		);
@@ -311,7 +331,8 @@ export default class PopupController {
 	private setPointerCursor(isPointer: boolean) {
 		// Typed as non-null, but OL returns null once the map has no target
 		const targetElement: HTMLElement | null = this.map.getTargetElement();
-		if (targetElement !== null)
+		if (targetElement !== null) {
 			targetElement.style.cursor = isPointer ? 'pointer' : '';
+		}
 	}
 }
