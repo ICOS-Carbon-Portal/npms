@@ -15,6 +15,10 @@ export default class Popup {
 		this.rootElement.innerHTML = '';
 	}
 
+	setContent(content: Node) {
+		this.rootElement.replaceChildren(content);
+	}
+
 	addContent(headerTxt: string, rowsAndCols: Dict) {
 		const header = document.createElement("div");
 		header.setAttribute("class", "ol-popup-header");
